@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful | MyOwnLLM</title>
+    <style>
+        /* Modern CSS Reset + Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f5f7ff 0%, #e6eeff 100%);
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1.2rem;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        h2 svg {
+            vertical-align: middle;
+            margin-right: 12px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #4b5563;
+            margin-bottom: 1.8rem;
+        }
+
+        #status {
+            font-size: 1.05rem;
+            padding: 0.8rem 1.5rem;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        /* Optional: Add subtle loading animation */
+        #status.loading::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 2rem 1.5rem;
+            }
+            h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>✅ Payment received!</h2>
+        <p>Your LLM package is being prepared...</p>
+        <div id="status" class="loading">Starting download</div>
+    </div>
+
+    <script>
+        // Add loading class initially (optional)
+        document.getElementById('status').classList.add('loading');
+
+        setTimeout(() => {
+            fetch('/generate-zip', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                } else {
+                    throw new Error('ZIP generation failed');
+                }
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'my-llm-model.zip';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+                
+                const statusEl = document.getElementById('status');
+                statusEl.classList.remove('loading');
+                statusEl.textContent = 'Download started!';
+                statusEl.style.background = '#dcfce7';
+                statusEl.style.color = '#166534';
+            })
+            .catch(err => {
+                const statusEl = document.getElementById('status');
+                statusEl.classList.remove('loading');
+                statusEl.textContent = 'Error: ' + err.message;
+                statusEl.style.background = '#fee2e2';
+                statusEl.style.color = '#b91c1c';
+            });
+        }, 1000);
+    </script>
+</body>
+</html>

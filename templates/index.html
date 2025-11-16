@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Paysera Verification -->
+  <link rel="icon" href="channels4_profile.jpg" type="image/jpeg">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyOwnLLM — Train Your Own AI Model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Light mode variables */
+      --bg: #ffffff;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --border-light: #f3f4f6;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --success: #10b981;
+      --warning-bg: #fffbeb;
+      --warning-text: #b45309;
+      --error: #ef4444;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+      --transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Dark mode variables */
+    .dark-mode {
+      --bg: #111827;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #374151;
+      --border-light: #1f2937;
+      --accent: #2dd4bf;
+      --accent-light: #0f172a;
+      --success: #34d399;
+      --warning-bg: #1c1903;
+      --warning-text: #fbbf24;
+      --error: #f87171;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ==================== NAVBAR ==================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid rgba(229, 231, 235, 0.7);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dark-mode .navbar {
+      background: rgba(17, 24, 39, 0.85);
+      border-bottom: 1px solid rgba(55, 65, 81, 0.7);
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 24px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Dark mode toggle button */
+    .dark-mode-toggle {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-left: 1rem;
+      color: var(--text);
+      transition: var(--transition);
+    }
+
+    .dark-mode-toggle:hover {
+      color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    /* Hamburger menu */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: var(--transition);
+      margin: 3px 0;
+    }
+
+    .dark-mode .hamburger span {
+      background: var(--text);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg);
+        flex-direction: column;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        transform: translateY(-150%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .nav-links.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(45deg) translate(5px, 5px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(7px, -6px);
+      }
+    }
+
+    /* ==================== HERO ==================== */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 1.5rem;
+    }
+
+    .dark-mode .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      max-width: 650px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: white;
+      padding: 14px 36px;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:hover {
+      background: #0a7a6f;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ==================== GLOBAL SECTIONS ==================== */
+    section {
+      padding: 96px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    section h2 {
+      font-size: 2.1rem;
+      text-align: center;
+      margin-bottom: 2.25rem;
+      color: var(--text);
+    }
+
+    /* ==================== FEATURES ==================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 16px;
+      color: var(--accent);
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* ==================== FORM SECTION ==================== */
+    .form-container {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px;
+      max-width: 720px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .dark-mode .form-control:focus {
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2);
+    }
+
+    .model-section {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .model-section button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .model-section button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .model-section button.auto-selected::after {
+      content: " (Auto)";
+      font-size: 0.75rem;
+      display: block;
+      margin-top: 2px;
+      opacity: 0.8;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px;
+      background: var(--border-light);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .upload-zone p {
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .upload-zone small {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .file-list {
+      margin-top: 18px;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .remove-file {
+      background: none;
+      border: none;
+      color: var(--error);
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* Warnings */
+    .warning-banner {
+      background: var(--warning-bg);
+      border: 1px solid #fbbf24;
+      color: var(--warning-text);
+      padding: 16px;
+      border-radius: 10px;
+      margin: 24px 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Loading & Error */
+    .loading-container {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    
+body {
+  --sb-track-color: #232E33;
+  --sb-thumb-color: #6BAF8D;
+  --sb-size: 14px;
+}
+
+body::-webkit-scrollbar {
+  width: var(--sb-size)
+}
+
+body::-webkit-scrollbar-track {
+  background: var(--sb-track-color);
+  border-radius: 3px;
+}
+
+body::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb-color);
+  border-radius: 3px;
+  
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  body {
+    scrollbar-color: var(--sb-thumb-color)
+                     var(--sb-track-color);
+  }
+}
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(13, 148, 136, 0.3);
+      border-top: 3px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    .dark-mode .spinner {
+      border: 3px solid rgba(45, 212, 191, 0.3);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-banner {
+      display: none;
+      color: var(--error);
+      background: #fef2f2;
+      border: 1px solid var(--error);
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+
+    .dark-mode .error-banner {
+      background: #1c1111;
+      border-color: var(--error);
+    }
+
+    /* ==================== FOOTER ==================== */
+    footer {
+      background: var(--bg);
+      padding: 32px 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      margin: 0 12px;
+      transition: var(--transition);
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .hero p {
+        font-size: 1.05rem;
+      }
+
+      .form-container {
+        padding: 32px 24px;
+      }
+
+      section {
+        padding: 72px 20px;
+      }
+
+      .btn {
+        padding: 12px 28px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">MyOwnLLM</a>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/LLM">Enterprise LLM Architecture</a></li>
+        <li><a href="/blog">Technical Whitepapers</a></li>
+        <li><a href="#form">Deploy Custom Model</a></li>
+      </ul>
+      <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
+        🌓
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Fine-Tune Proprietary LLMs On-Premises</h1>
+    <p>Deploy and customize enterprise-grade language models using your secure, internal data — with full control, zero cloud dependency.</p>
+    <a href="#form" class="btn">Generate Deployment Package</a>
+  </section>
+
+  <section style="padding: 20px 20px 0;">
+    <div class="container">
+      <div class="enterprise-banner" style="background: var(--warning-bg); padding: 12px; border-radius: 8px; border: 1px solid #fbbf24; color: var(--warning-text); font-size: 0.95rem;">
+        ⚠️ <span class="hardware-requirement">This platform is designed exclusively for enterprise environments with high-end inference/training hardware.</span><br>
+        Not intended for consumer devices, laptops, or low-memory systems. Minimum recommended: 16GB+ VRAM (e.g., NVIDIA A100, H100, RTX 6000 Ada).
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <h2>Enterprise Advantages</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🏢</div>
+          <h3>On-Premises Deployment</h3>
+          <p>All fine-tuning and inference occur within your secure infrastructure. No data leaves your control.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔐</div>
+          <h3>Data Sovereignty</h3>
+          <p>Comply with GDPR, HIPAA, and internal data policies. Your IP remains yours.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>High-Performance Models</h3>
+          <p>Support for full-precision and quantized models optimized for datacenter-grade GPUs.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💼</div>
+          <h3>Commercial Licensing</h3>
+          <p>Per-deployment license for internal enterprise use. Volume pricing available.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+<section class="form-section" id="form">
+  <div class="container">
+    <h2>Generate Enterprise LLM Deployment Package</h2>
+    <div class="form-container">
+      <!-- Form now submits directly to /generate-zip -->
+      <form id="llmForm" method="POST" action="/generate-zip" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="gpu">Detected GPU (Diagnostic Only)</label>
+          <input type="text" id="gpu" class="form-control" readonly>
+        </div>
+        <div class="form-group">
+          <label for="cpu">Detected CPU Cores</label>
+          <input type="text" id="cpu" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="llmName">Model Identifier (Internal Use)</label>
+          <input type="text" id="llmName" name="llm_name" class="form-control" placeholder="e.g. Finance-Compliance-v1" required>
+        </div>
+
+        <div class="form-group">
+          <label>Select Base Model (Enterprise-Optimized Variants)</label>
+          <div class="model-section">
+            <button type="button" data-target="base">Full Precision</button>
+            <button type="button" data-target="8-bit">8-bit Quantized</button>
+            <button type="button" data-target="4-bit">4-bit Quantized</button>
+          </div>
+          <select id="baseModel" name="base_model" class="form-control" required>
+            {% for model_name in base_models %}
+              {% if '(4-bit)' not in model_name and '(8-bit)' not in model_name %}
+                <option data-variant="base" value="{{ model_name }}">{{ model_name }}</option>
+              {% elif '(4-bit)' in model_name %}
+                <option data-variant="4-bit" value="{{ model_name }}">{{ model_name }}</option>
+              {% elif '(8-bit)' in model_name %}
+                <option data-variant="8-bit" value="{{ model_name }}">{{ model_name }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Training Data</label>
+          <div class="upload-zone" id="dropZone">
+            <p>📂 Drag & drop files or click to upload</p>
+            <small>Supports .txt, .pdf, .json, .jsonl, .csv, .docx</small>
+            <input type="file" id="fileInput" name="training_files" class="file-input" multiple accept=".txt,.pdf,.json,.jsonl,.csv,.docx">
+          </div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">Generate My LLM</button>
+
+        <!-- Updated loading message -->
+        <div class="loading-container" id="loadingContainer">
+          <div class="spinner"></div>
+          <div>Generating your LLM package...</div>
+        </div>
+
+        <div class="error-banner" id="errorBanner">Something went wrong. Please try again.</div>
+      </form>
+    </div>
+  </div>
+</section>
+  <footer>
+    © 2025 MyOwnLLM — All Rights Reserved |
+    <a href="#">Contact</a>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    // ==================== DARK MDE TOGGLE ====================
+    document.addEventListener('DOMContentLoaded', function() {
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      const body = document.body;
+      
+      // Check for saved user preference or respect OS preference
+      const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const currentTheme = localStorage.getItem('theme');
+      
+      if (currentTheme === 'dark') {
+        body.classList.add('dark-mode');
+      } else if (currentTheme === 'light') {
+        body.classList.remove('dark-mode');
+      } else if (prefersDarkScheme.matches) {
+        body.classList.add('dark-mode');
+      }
+      
+      // Toggle dark mode
+      darkModeToggle.addEventListener('click', function() {
+        body.classList.toggle('dark-mode');
+        const isDarkMode = body.classList.contains('dark-mode');
+        localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+      });
+      
+      // ==================== MOBILE MENU ====================
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+      });
+      
+      // Close menu when clicking on a nav link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+        });
+      });
+    });
+
+    // ==================== HARDWARE DETECTION & MODEL SELECTION ====================
+    function getGPUInfo() {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+      if (!gl) return { name: "No WebGL GPU", vram: 0, isIntegrated: true };
+      
+      let gpuName = "Unknown GPU";
+      const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+      if (debugInfo) gpuName = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+      
+      let vram = 4;
+      const lower = gpuName.toLowerCase();
+      if (lower.includes("nvidia")) {
+        if (lower.includes("4090")) vram = 24;
+        else if (lower.includes("4080")) vram = 16;
+        else if (lower.includes("4070") || lower.includes("3080")) vram = 12;
+        else if (lower.includes("4060") || lower.includes("3070") || lower.includes("3060")) vram = 8;
+        else if (lower.includes("1660") || lower.includes("1060")) vram = 6;
+        else if (lower.includes("1050") || lower.includes("960")) vram = 4;
+        else vram = 2;
+      } else if (lower.includes("amd") || lower.includes("radeon")) {
+        if (lower.includes("7900")) vram = 24;
+        else if (lower.includes("7800")) vram = 16;
+        else if (lower.includes("7700") || lower.includes("6800")) vram = 12;
+        else if (lower.includes("6700") || lower.includes("6600")) vram = 8;
+        else if (lower.includes("5700") || lower.includes("5600")) vram = 6;
+        else vram = 4;
+      } else if (lower.includes("intel")) {
+        vram = 0;
+      } else if (lower.includes("apple")) {
+        vram = 16;
+      }
+      
+      return {
+        name: gpuName,
+        vram: vram,
+        isIntegrated: vram <= 4 || lower.includes("intel")
+      };
+    }
+
+    function getCPUInfo() {
+      const cores = navigator.hardwareConcurrency || 4;
+      return { cores, isHighPerformance: cores >= 8 };
+    }
+
+    function getBestModelVariant(gpuInfo, cpuInfo) {
+      if (gpuInfo.vram >= 12) return "base";
+      if (gpuInfo.vram >= 8 || cpuInfo.isHighPerformance) return "8-bit";
+      return "4-bit";
+    }
+
+    function setModelVariant(variant, isAuto = false) {
+      document.querySelectorAll(".model-section button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === variant);
+        btn.classList.toggle("auto-selected", isAuto && btn.dataset.target === variant);
+      });
+      
+      const modelSelect = document.getElementById("baseModel");
+      let firstAvailable = "";
+      [...modelSelect.options].forEach(opt => {
+        if (opt.dataset.variant === variant) {
+          opt.hidden = false;
+          if (!firstAvailable) firstAvailable = opt.value;
+        } else {
+          opt.hidden = true;
+        }
+      });
+      modelSelect.value = firstAvailable;
+    }
+
+    window.addEventListener("load", () => {
+      const gpuInfo = getGPUInfo();
+      const cpuInfo = getCPUInfo();
+      const bestVariant = getBestModelVariant(gpuInfo, cpuInfo);
+      
+      document.getElementById("gpu").value = `${gpuInfo.name} (${gpuInfo.vram} GB VRAM)`;
+      document.getElementById("cpu").value = `${cpuInfo.cores} cores`;
+      setModelVariant(bestVariant, true);
+      
+      document.querySelectorAll(".model-section button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".model-section button").forEach(b => b.classList.remove("auto-selected"));
+          setModelVariant(btn.dataset.target, false);
+        });
+      });
+    });
+
+    // ==================== FILE UPLOAD ====================
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+    const fileList = document.getElementById("fileList");
+    let selectedFiles = [];
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+
+    function handleFiles(files) {
+      const allowed = [".jsonl",".txt",".pdf",".json",".csv",".docx"];
+      [...files].forEach(f => {
+        const ext = "." + f.name.split(".").pop().toLowerCase();
+        if (allowed.includes(ext)) selectedFiles.push(f);
+      });
+      renderFileList();
+    }
+
+    function renderFileList() {
+      fileList.innerHTML = "";
+      selectedFiles.forEach((f, i) => {
+        const div = document.createElement("div");
+        div.className = "file-item";
+        div.innerHTML = `<span>${f.name}</span><button class="remove-file" data-i="${i}">×</button>`;
+        fileList.appendChild(div);
+      });
+      fileList.querySelectorAll(".remove-file").forEach(btn => {
+        btn.onclick = () => {
+          selectedFiles.splice(btn.dataset.i, 1);
+          renderFileList();
+        };
+      });
+    }
+
+    // ==================== FORM SUBMISSION ====================
+    document.getElementById("llmForm").addEventListener("submit", function(e) {
+      const llmName = document.getElementById("llmName").value.trim();
+      const model = document.getElementById("baseModel").value;
+
+      if (!llmName || !model || selectedFiles.length === 0) {
+        alert("Please provide a model name, select a base model, and upload at least one training file.");
+        e.preventDefault();
+        return;
+      }
+
+      // Append selected files to the hidden file input
+      const dataTransfer = new DataTransfer();
+      selectedFiles.forEach(file => dataTransfer.items.add(file));
+      fileInput.files = dataTransfer.files;
+
+      // Show loading
+      document.getElementById("loadingContainer").style.display = "flex";
+      document.getElementById("submitBtn").disabled = true;
+    });
+  </script>
+</body>
+</html>
